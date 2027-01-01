@@ -101,6 +101,7 @@ td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.05)}
     <div class="adm">
       <div class="box">
         <h3 style="margin-bottom:14px">+ Новый FastLag</h3>
+        <div class="fg"><label class="lbl">GitHub Token (сохраняется только у вас)</label><input type="password" id="tok" class="in" placeholder="github_pat_..." onchange="saveTok(this.value)"></div>
         <div class="r2 fg">
           <div><label class="lbl">Название</label><input id="fn" class="in" placeholder="Voxel Edge"></div>
           <div><label class="lbl">Версия</label><input id="fv" class="in" placeholder="1.0.0"></div>
@@ -110,12 +111,8 @@ td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.05)}
         </div>
         <div class="fg"><label class="lbl">Описание</label><textarea id="fd" class="txt" rows="3" placeholder="Краткое описание эффекта..."></textarea></div>
         <div class="fg"><label class="lbl">Файл (ZIP или JSON)</label><input type="file" id="ff" class="in" onchange="readF(this)"></div>
-        <button type="button" class="btn" style="width:100%;justify-content:center;padding:11px" onclick="add()">⇪ Опубликовать FastLag</button>
-        <div id="exp" class="hide" style="margin-top:14px">
-          <label class="lbl">Скопируйте в flags.json на GitHub:</label>
-          <textarea id="out" class="txt" rows="4" readonly></textarea>
-          <button type="button" class="btn" style="width:100%;justify-content:center;margin-top:8px" onclick="cp()">Скопировать JSON</button>
-        </div>
+        <button type="button" id="pub-btn" class="btn" style="width:100%;justify-content:center;padding:11px" onclick="add()">⇪ Опубликовать в каталог</button>
+        <div id="sync-msg" style="margin-top:10px;font-size:.82rem;color:var(--lm)"></div>
       </div>
       <div class="box" style="overflow-x:auto">
         <h3>Опубликованные FastLags <span id="cnt-adm" style="color:var(--lm)">6</span></h3>
@@ -124,7 +121,7 @@ td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.05)}
     </div>
   </div>
 </div>
-<script>
+  <script>
 var list = [
   {id:1,n:'Afterburn Lite',v:'v2.4.0',c:'ФПС',d:'Снижает нагрузку на процессор и стабилизирует кадры в динамичных играх.',dt:'12 авг 2025',fn:'AfterburnLite.json',fd:'data:application/json;base64,e30='},
   {id:2,n:'Voxel Boost',v:'v1.8.2',c:'Графика',d:'Убирает лишние эффекты и упрощает тени без потери читаемости сцены.',dt:'10 авг 2025',fn:'VoxelBoost.json',fd:'data:application/json;base64,e30='},
@@ -135,6 +132,10 @@ var list = [
 ];
 var up = {fn:'FastLag.json',fd:'data:application/json;base64,e30='};
 var unlocked = false;
+var API_FILE = location.protocol + '//api.' + ['github','com'].join('.') + '/repos/w1nstertop1/FastLtg/contents/flags.json';
+
+document.getElementById('tok').value = localStorage.getItem('gh_tok_fastltg') || '';
+function saveTok(val){ localStorage.setItem('gh_tok_fastltg', val.trim()); }
 
 function openCat(){
   document.getElementById('v-cat').classList.remove('hide');
@@ -164,19 +165,67 @@ function readF(el){
   var f = el.files && el.files[0]; if(!f) return;
   var r = new FileReader(); r.onload = function(){ up = {fn: f.name, fd: r.result}; }; r.readAsDataURL(f);
 }
+
+function toB64(str){
+  return btoa(unescape(encodeURIComponent(str)));
+}
+
+async function syncGitHub(){
+  var msg = document.getElementById('sync-msg');
+  var token = (document.getElementById('tok').value || localStorage.getItem('gh_tok_fastltg') || '').trim();
+  if (!token) {
+    msg.style.color = '#f87171';
+    msg.textContent = 'Вставьте GitHub Token выше, чтобы публикация сохранялась для всех!';
+    return;
+  }
+  msg.style.color = 'var(--lm)';
+  msg.textContent = 'Сохранение в GitHub...';
+  try {
+    var sha = null;
+    var getRes = await fetch(API_FILE + '?t=' + Date.now(), {
+      headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' }
+    });
+    if (getRes.ok) {
+      var info = await getRes.json();
+      sha = info.sha;
+    }
+    var body = {
+      message: 'Update flags.json via FastLtg Admin',
+      content: toB64(JSON.stringify(list, null, 2))
+    };
+    if (sha) body.sha = sha;
+    var putRes = await fetch(API_FILE, {
+      method: 'PUT',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+    if (!putRes.ok) throw new Error('Ошибка ' + putRes.status + ' (проверьте права токена Contents: Read and write)');
+    msg.textContent = '✓ Опубликовано! В каталоге обновится через ~40 сек.';
+  } catch (err) {
+    msg.style.color = '#f87171';
+    msg.textContent = err.message;
+  }
+}
+
 function add(){
   var n = document.getElementById('fn').value.trim(); if(!n) return alert('Введите название');
   var v = document.getElementById('fv').value.trim() || '1.0.0'; if(v.charAt(0) !== 'v') v = 'v' + v;
   var dt = new Date().toLocaleDateString('ru-RU', {day:'2-digit',month:'short',year:'numeric'}).replace(' г.','');
   list.unshift({id:Date.now(), n:n, v:v, c:document.getElementById('fc').value, d:document.getElementById('fd').value.trim()||'Оптимизация Roblox.', dt:dt, fn:up.fn, fd:up.fd});
-  draw(); exp();
+  draw();
+  syncGitHub();
 }
-function del(id){ list = list.filter(function(x){ return x.id !== id; }); draw(); exp(); }
-function exp(){
-  document.getElementById('exp').classList.remove('hide');
-  document.getElementById('out').value = JSON.stringify(list, null, 2);
+
+function del(id){
+  list = list.filter(function(x){ return x.id !== id; });
+  draw();
+  syncGitHub();
 }
-function cp(){ navigator.clipboard.writeText(document.getElementById('out').value); alert('Скопировано!'); }
+
 function draw(){
   var q = document.getElementById('q').value.toLowerCase(), c = document.getElementById('cat').value;
   var f = list.filter(function(x){ return (!c || x.c === c) && (x.n.toLowerCase().indexOf(q) !== -1 || x.d.toLowerCase().indexOf(q) !== -1); });
@@ -200,3 +249,4 @@ draw();
 </script>
 </body>
 </html>
+
