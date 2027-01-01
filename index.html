@@ -60,8 +60,8 @@ td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.05)}
   <div class="nav">
     <a class="logo" href="../"><span class="ico">F</span><span>FASTLAGS <small style="color:var(--mu);font-weight:400">ДЛЯ ROBLOX</small></span></a>
     <div>
-      <button id="b-cat" class="tab on" onclick="go('cat')">⊞ Каталог</button>
-      <button id="b-adm" class="tab" onclick="go('adm')">⚙ Админ-панель</button>
+      <button type="button" id="b-cat" class="tab on" onclick="go('cat')">⊞ Каталог</button>
+      <button type="button" id="b-adm" class="tab" onclick="go('adm')">⚙ Админ-панель</button>
     </div>
   </div>
   <div class="pill"><span class="dot"></span><span id="cnt-top">6 сборок в каталоге</span></div>
@@ -115,11 +115,11 @@ td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.05)}
         </div>
         <div class="fg"><label class="lbl">Описание</label><textarea id="fd" class="txt" rows="3" placeholder="Краткое описание эффекта..."></textarea></div>
         <div class="fg"><label class="lbl">Файл (ZIP или JSON)</label><input type="file" id="ff" class="in" onchange="readF(this)"></div>
-        <button class="btn" style="width:100%;justify-content:center;padding:11px" onclick="add()">⇪ Опубликовать FastLag</button>
+        <button type="button" class="btn" style="width:100%;justify-content:center;padding:11px" onclick="add()">⇪ Опубликовать FastLag</button>
         <div id="exp" class="hide" style="margin-top:14px">
           <label class="lbl">Скопируйте в flags.json на GitHub:</label>
           <textarea id="out" class="txt" rows="4" readonly></textarea>
-          <button class="btn" style="width:100%;justify-content:center;margin-top:8px" onclick="cp()">Скопировать JSON</button>
+          <button type="button" class="btn" style="width:100%;justify-content:center;margin-top:8px" onclick="cp()">Скопировать JSON</button>
         </div>
       </div>
       <div class="box" style="overflow-x:auto">
@@ -144,10 +144,9 @@ let list = [
 ];
 let up = {fn:'FastLag.json',fd:'data:application/json;base64,e30='};
 
-fetch('flags.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(d=>{if(d)list=d;draw();}).catch(()=>{});
-
-function go(p){
 Используйте код с осторожностью.
+fetch('flags.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(d=>{if(d)list=d;draw();}).catch(()=>{});
+function go(p){
 document.getElementById('v-cat').classList.toggle('hide',p!=='cat');
 document.getElementById('v-adm').classList.toggle('hide',p!=='adm');
 document.getElementById('b-cat').classList.toggle('on',p==='cat');
@@ -177,6 +176,6 @@ document.getElementById('cnt-cat').textContent=f.length+' сборок';
 document.getElementById('cnt-adm').textContent=list.length;
 document.getElementById('cnt-top').textContent=list.length+' сборок в каталоге';
 document.getElementById('grid').innerHTML=f.map(x=><div class="card"><div><div class="ctop"><div><div style="font-weight:600">${x.n}</div><div style="font-size:.72rem;color:var(--mu)">${x.c}</div></div><span class="ver">${x.v}</span></div><p style="color:var(--mu);font-size:.85rem;margin-top:12px">${x.d}</p></div><div class="cfoot"><span>🕒 ${x.dt}</span><a class="btn" href="${x.fd}" download="${x.fn}">↓ Скачать</a></div></div>).join('');
-document.getElementById('tb').innerHTML=list.map(x=><tr><td><b>${x.n}</b></td><td><span class="ver">${x.v}</span></td><td>${x.c}</td><td>${x.dt}</td><td><span class="tag">● Опубликован</span></td><td><button class="del" onclick="del(${x.id})">🗑</button></td></tr>).join('');
+document.getElementById('tb').innerHTML=list.map(x=><tr><td><b>${x.n}</b></td><td><span class="ver">${x.v}</span></td><td>${x.c}</td><td>${x.dt}</td><td><span class="tag">● Опубликован</span></td><td><button type="button" class="del" onclick="del(${x.id})">🗑</button></td></tr>).join('');
 }
 draw();
