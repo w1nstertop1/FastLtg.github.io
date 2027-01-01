@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "name": "Afterburn Lite",
+    "version": "v2.4.0",
+    "category": "ФПС",
+    "desc": "Снижает нагрузку на процессор и стабилизирует кадры в динамичных играх.",
+    "date": "12 авг 2025",
+    "time": "14:20",
+    "fileName": "AfterburnLite_v2.4.0.zip",
+    "fileData": "data:application/zip;base64,UEsDBAoAAAAAA",
+    "status": "Опубликован"
+  },
+  {
+    "id": 2,
+    "name": "Voxel Boost",
+    "version": "v1.8.2",
+    "category": "Графика",
+    "desc": "Убирает лишние эффекты и упрощает тени без потери читаемости сцены.",
+    "date": "10 авг 2025",
+    "time": "11:05",
+    "fileName": "VoxelBoost_v1.8.2.zip",
+    "fileData": "data:application/zip;base64,UEsDBAoAAAAAA",
+    "status": "Опубликован"
+  },
+  {
+    "id": 3,
+    "name": "NetPulse",
+    "version": "v3.1.0",
+    "category": "Сеть",
+    "desc": "Настраивает сетевые пакеты и снижает число рывков при высоком пинге.",
+    "date": "08 авг 2025",
+    "time": "18:40",
+    "fileName": "NetPulse_v3.1.0.zip",
+    "fileData": "data:application/zip;base64,UEsDBAoAAAAAA",
+    "status": "Опубликован"
+  },
+  {
+    "id": 4,
+    "name": "LowSpec Core",
+    "version": "v1.2.0",
+    "category": "Слабые ПК",
+    "desc": "Минималистичный профиль для ноутбуков: меньше частиц, теней и постобработки.",
+    "date": "03 авг 2025",
+    "time": "09:15",
+    "fileName": "LowSpecCore_v1.2.0.zip",
+    "fileData": "data:application/zip;base64,UEsDBAoAAAAAA",
+    "status": "Опубликован"
+  },
+  {
+    "id": 5,
+    "name": "Studio Flow",
+    "version": "v0.9.5",
+    "category": "Баланс",
+    "desc": "Щадящая оптимизация для Roblox Studio и тестовых запусков проектов.",
+    "date": "28 июл 2025",
+    "time": "16:30",
+    "fileName": "StudioFlow_v0.9.5.zip",
+    "fileData": "data:application/zip;base64,UEsDBAoAAAAAA",
+    "status": "Опубликован"
+  },
+  {
+    "id": 6,
+    "name": "Turbo Frames",
+    "version": "v4.0.1",
+    "category": "ФПС",
+    "desc": "Агрессивный профиль для 144 Гц мониторов и соревновательных режимов.",
+    "date": "21 июл 2025",
+    "time": "20:10",
+    "fileName": "TurboFrames_v4.0.1.zip",
+    "fileData": "data:application/zip;base64,UEsDBAoAAAAAA",
+    "status": "Опубликован"
+  }
+]
