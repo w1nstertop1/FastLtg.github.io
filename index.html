@@ -189,30 +189,26 @@ let list = [
   {id:6,n:'Turbo Frames',v:'v4.0.1',c:'ФПС',d:'Агрессивный профиль для 144 Гц мониторов и соревновательных режимов.',dt:'21 июл 2025',fn:'TurboFrames.json',fd:'data:application/json;base64,e30='}
 ];
 let up = {fn:'FastLag.json',fd:'data:application/json;base64,e30='};
+let isAdmin = false;
+
+const bAdm = document.getElementById('b-adm');
+if (bAdm) bAdm.style.display = 'none';
 
 function go(p){
-  var vCat = document.getElementById('v-cat');
-  var vAdm = document.getElementById('v-adm');
-  var bCat = document.getElementById('b-cat');
-  var bAdm = document.getElementById('b-adm');
-  if(!vCat || !vAdm) return;
-  if(p === 'adm'){
-    vCat.style.display = 'none';
-    vAdm.style.display = 'block';
-    vAdm.classList.remove('hide');
-    bCat.classList.remove('on');
-    bAdm.classList.add('on');
-  } else {
-    vAdm.style.display = 'none';
-    vCat.style.display = 'block';
-    vCat.classList.remove('hide');
-    bAdm.classList.remove('on');
-    bCat.classList.add('on');
-  }
+  isAdmin = (p === 'adm');
+  document.getElementById('v-cat').style.display = isAdmin ? 'none' : 'block';
+  document.getElementById('v-adm').style.display = isAdmin ? 'block' : 'none';
+  document.getElementById('v-adm').classList.remove('hide');
+  document.getElementById('b-cat').classList.toggle('on', !isAdmin);
 }
 
-document.getElementById('b-cat').addEventListener('click', function(){ go('cat'); });
-document.getElementById('b-adm').addEventListener('click', function(){ go('adm'); });
+document.addEventListener('keydown', function(e){
+  if (e.code === 'Backquote' || e.key === '`' || e.key === 'ё' || e.key === 'Ё') {
+    if (document.activeElement && ['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+    e.preventDefault();
+    go(isAdmin ? 'cat' : 'adm');
+  }
+});
 
 fetch('flags.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(d => { if(d){ list = d; draw(); } }).catch(()=>{});
 
