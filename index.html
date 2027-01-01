@@ -132,7 +132,7 @@ var list = [
 ];
 var up = {fn:'FastLag.json',fd:'data:application/json;base64,e30='};
 var unlocked = false;
-var API_FILE = location.protocol + '//api.' + ['github','com'].join('.') + '/repos/w1nstertop1/FastLtg/contents/flags.json';
+var API_FILE = 'https://' + 'api.github' + '.com/repos/w1nstertop1/FastLtg/contents/flags.json';
 
 document.getElementById('tok').value = localStorage.getItem('gh_tok_fastltg') || '';
 function saveTok(val){ localStorage.setItem('gh_tok_fastltg', val.trim()); }
