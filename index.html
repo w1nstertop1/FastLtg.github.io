@@ -1,248 +1,182 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FastLtg — FastLags для Roblox</title>
-  <style>
-    :root {
-      --bg: #111312;
-      --surface: #181b19;
-      --surface-2: #202421;
-      --border: #2a2f2c;
-      --text: #f3f5f4;
-      --muted: #8b948e;
-      --lime: #a3c639;
-      --lime-hover: #b3d645;
-      --lime-bg: rgba(163, 198, 57, 0.14);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.45; }
-    .topbar { border-bottom: 1px solid var(--border); background: #141715; }
-    .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .nav-left { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 700; }
-    .brand-icon { width: 28px; height: 28px; border-radius: 6px; background: var(--lime); color: #111312; display: grid; place-items: center; font-weight: 900; }
-    .brand-sub { color: var(--muted); font-size: 0.72rem; margin-left: 4px; }
-    .tabs { display: flex; gap: 8px; }
-    .tab-btn { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 7px 14px; border-radius: 8px; font-size: 0.88rem; cursor: pointer; }
-    .tab-btn.active { background: var(--lime-bg); color: var(--lime); border-color: rgba(163, 198, 57, 0.35); }
-    .status-pill { font-size: 0.82rem; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; display: flex; align-items: center; gap: 8px; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); }
-    .container { max-width: 1240px; margin: 0 auto; padding: 32px 24px 60px; }
-    .hero-box { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; align-items: center; padding-bottom: 36px; border-bottom: 1px solid var(--border); margin-bottom: 32px; }
-    .kicker { color: var(--lime); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 10px; }
-    h1 { font-size: clamp(2.1rem, 4vw, 3.1rem); line-height: 1.08; margin-bottom: 14px; }
-    .hero-desc { color: var(--muted); font-size: 0.98rem; max-width: 520px; }
-    .fps-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-    .fps-big { font-size: 2.6rem; font-weight: 800; line-height: 1; margin: 6px 0; }
-    .fps-big span { font-size: 1rem; color: var(--muted); }
-    .fps-meta { font-size: 0.82rem; color: var(--muted); }
-    .fps-meta b { color: var(--lime); }
-    .bars-wrap { display: flex; align-items: flex-end; gap: 14px; }
-    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.68rem; color: var(--muted); }
-    .bar-stack { display: flex; flex-direction: column-reverse; gap: 3px; }
-    .seg { width: 18px; height: 6px; border-radius: 2px; background: #2c332f; }
-    .seg.on { background: var(--lime); }
-    .catalog-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
-    .catalog-title { font-size: 1.35rem; font-weight: 700; display: flex; align-items: center; gap: 12px; }
-    .count-badge { font-size: 0.78rem; background: var(--surface-2); color: var(--muted); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
-    .controls { display: flex; gap: 10px; flex-wrap: wrap; }
-    .input, .select, .textarea { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 9px 14px; border-radius: 9px; font-size: 0.88rem; outline: none; font-family: inherit; width: 100%; }
-    .input:focus, .select:focus, .textarea:focus { border-color: var(--lime); }
-    .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .card-icon { width: 34px; height: 34px; border-radius: 8px; background: var(--lime-bg); color: var(--lime); display: grid; place-items: center; font-weight: 700; }
-    .card-name { font-weight: 600; font-size: 1.02rem; }
-    .card-cat { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
-    .ver-pill { font-size: 0.75rem; background: var(--surface-2); border: 1px solid var(--border); padding: 2px 9px; border-radius: 6px; font-family: monospace; }
-    .card-desc { color: var(--muted); font-size: 0.86rem; }
-    .card-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.05); }
-    .card-date { font-size: 0.78rem; color: var(--muted); }
-    .btn-lime { background: var(--lime); color: #111312; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.84rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-lime:hover { background: var(--lime-hover); }
-    .admin-grid { display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start; }
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
-    .form-group { margin-bottom: 14px; }
-    .label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
-    .row-2 { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 10px; }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 14px; }
-    .table th { text-align: left; color: var(--muted); font-size: 0.72rem; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    .table td { padding: 12px 8px; border-bottom: 1px solid rgba(255,255,255,0.05); }
-    .status-tag { background: var(--lime-bg); color: var(--lime); border: 1px solid rgba(163, 198, 57, 0.3); padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; }
-    .del-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 4px 8px; border-radius: 6px; cursor: pointer; }
-    .hidden { display: none !important; }
-    @media (max-width: 960px) { .hero-box, .admin-grid { grid-template-columns: 1fr; } .cards-grid { grid-template-columns: 1fr; } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FastLtg — FastLags для Roblox</title>
+<style>
+:root{--bg:#111312;--s1:#181b19;--s2:#202421;--bd:#2a2f2c;--tx:#f3f5f4;--mu:#8b948e;--lm:#a3c639;--lmb:rgba(163,198,57,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+.top{border-bottom:1px solid var(--bd);background:#141715;padding:14px 24px}
+.top-in,.wrap{max-width:1200px;margin:0 auto}
+.top-in{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tx);font-weight:700}
+.ico{width:28px;height:28px;border-radius:6px;background:var(--lm);color:#111;display:grid;place-items:center;font-weight:900}
+.tab{background:0;border:1px solid transparent;color:var(--mu);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:.88rem}
+.tab.on{background:var(--lmb);color:var(--lm);border-color:rgba(163,198,57,.35)}
+.pill{font-size:.8rem;color:var(--mu);background:var(--s1);border:1px solid var(--bd);padding:6px 14px;border-radius:99px;display:flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--lm)}
+.wrap{padding:32px 24px 60px}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center;padding-bottom:32px;border-bottom:1px solid var(--bd);margin-bottom:32px}
+.kick{color:var(--lm);font-size:.74rem;font-weight:700;letter-spacing:.08em;margin-bottom:8px}
+h1{font-size:clamp(2rem,4vw,3rem);line-height:1.08;margin-bottom:12px}
+.sub{color:var(--mu);font-size:.95rem;max-width:500px}
+.fps{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:20px;display:flex;justify-content:space-between;align-items:center}
+.big{font-size:2.5rem;font-weight:800;line-height:1;margin:6px 0}
+.big span{font-size:1rem;color:var(--mu)}
+.bars{display:flex;align-items:flex-end;gap:12px}
+.col{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.65rem;color:var(--mu)}
+.seg{width:16px;height:5px;border-radius:2px;background:#2c332f;margin-top:3px}
+.seg.on{background:var(--lm)}
+.bar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.ctrls{display:flex;gap:10px;flex-wrap:wrap}
+.in,.sel,.txt{background:var(--s1);border:1px solid var(--bd);color:var(--tx);padding:9px 12px;border-radius:8px;font-size:.88rem;outline:0;font-family:inherit;width:100%}
+.in:focus,.sel:focus,.txt:focus{border-color:var(--lm)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card,.box{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:20px}
+.card{display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ver{font-size:.75rem;background:var(--s2);border:1px solid var(--bd);padding:2px 8px;border-radius:6px;font-family:monospace}
+.cfoot{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid rgba(255,255,255,.05);font-size:.78rem;color:var(--mu)}
+.btn{background:var(--lm);color:#111;border:0;padding:8px 14px;border-radius:8px;font-weight:600;font-size:.84rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{filter:brightness(1.08)}
+.adm{display:grid;grid-template-columns:350px 1fr;gap:24px;align-items:start}
+.fg{margin-bottom:12px}
+.lbl{display:block;font-size:.78rem;color:var(--mu);margin-bottom:5px}
+.r2{display:grid;grid-template-columns:1.4fr .8fr;gap:10px}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:12px}
+th{text-align:left;color:var(--mu);font-size:.7rem;padding:8px;border-bottom:1px solid var(--bd)}
+td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.05)}
+.tag{background:var(--lmb);color:var(--lm);padding:3px 9px;border-radius:99px;font-size:.74rem}
+.del{background:0;border:1px solid var(--bd);color:var(--mu);padding:4px 8px;border-radius:6px;cursor:pointer}
+.hide{display:none!important}
+@media(max-width:900px){.hero,.adm,.grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="nav-left">
-        <a class="brand" href="../"><div class="brand-icon">F</div><span>FASTLAGS <span class="brand-sub">ДЛЯ ROBLOX</span></span></a>
-        <div class="tabs">
-          <button id="tab-catalog" class="tab-btn active" onclick="switchTab('catalog')">⊞ Каталог</button>
-          <button id="tab-admin" class="tab-btn" onclick="switchTab('admin')">⚙ Админ-панель</button>
-        </div>
-      </div>
-      <div class="status-pill"><span class="dot"></span><span id="top-counter">6 сборок в каталоге</span></div>
+<div class="top"><div class="top-in">
+  <div class="nav">
+    <a class="logo" href="../"><span class="ico">F</span><span>FASTLAGS <small style="color:var(--mu);font-weight:400">ДЛЯ ROBLOX</small></span></a>
+    <div>
+      <button id="b-cat" class="tab on" onclick="go('cat')">⊞ Каталог</button>
+      <button id="b-adm" class="tab" onclick="go('adm')">⚙ Админ-панель</button>
     </div>
-  </header>
+  </div>
+  <div class="pill"><span class="dot"></span><span id="cnt-top">6 сборок в каталоге</span></div>
+</div></div>
 
-  <main class="container">
-    <section id="view-catalog">
-      <div class="hero-box">
+<div class="wrap">
+  <div id="v-cat">
+    <div class="hero">
+      <div>
+        <div class="kick">▪ КАТАЛОГ FASTLAGS • ДЛЯ ROBLOX</div>
+        <h1>Меньше лагов.<br>Больше кадров.</h1>
+        <p class="sub">FastLags — готовые сборки настроек для Roblox. Снижают нагрузку на ПК, убирают лишние эффекты и помогают держать стабильный FPS.</p>
+      </div>
+      <div class="fps">
         <div>
-          <div class="kicker">▪ КАТАЛОГ FASTLAGS • ДЛЯ ROBLOX</div>
-          <h1>Меньше лагов.<br>Больше кадров.</h1>
-          <p class="hero-desc">FastLags — готовые сборки настроек для Roblox. Снижают нагрузку на ПК, убирают лишние эффекты и помогают держать стабильный FPS.</p>
+          <div class="kick">▪ ПОСЛЕ СБОРКИ</div>
+          <div class="big">118 <span>FPS</span></div>
+          <div style="font-size:.8rem;color:var(--mu)">Afterburn Lite • v2.4.0<br>Было 41 FPS • <b style="color:var(--lm)">прирост ×2,9</b></div>
         </div>
-        <div class="fps-card">
-          <div>
-            <div class="kicker">▪ ПОСЛЕ СБОРКИ</div>
-            <div class="fps-big">118 <span>FPS</span></div>
-            <div class="fps-meta">Afterburn Lite • v2.4.0<br>Было 41 FPS • <b>прирост ×2,9</b></div>
-          </div>
-          <div class="bars-wrap">
-            <div class="bar-col"><div class="bar-stack"><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div></div><span>ДО</span></div>
-            <div class="bar-col"><div class="bar-stack"><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div></div><span>ПОСЛЕ</span></div>
-          </div>
+        <div class="bars">
+          <div class="col"><div><div class="seg"></div><div class="seg"></div><div class="seg"></div></div><span>ДО</span></div>
+          <div class="col"><div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div></div><span>ПОСЛЕ</span></div>
         </div>
       </div>
+    </div>
 
-      <div class="catalog-head">
-        <div class="catalog-title">Каталог сборок <span class="count-badge" id="cat-count">6 сборок</span></div>
-        <div class="controls">
-          <input id="search-input" class="input" style="width:220px" placeholder="Поиск по названию..." oninput="renderCatalog()">
-          <select id="cat-filter" class="select" style="width:170px" onchange="renderCatalog()">
-            <option value="all">Все категории</option>
-            <option value="ФПС">ФПС</option>
-            <option value="Графика">Графика</option>
-            <option value="Сеть">Сеть</option>
-            <option value="Слабые ПК">Слабые ПК</option>
-            <option value="Баланс">Баланс</option>
-          </select>
+    <div class="bar-head">
+      <h2 style="font-size:1.3rem">Каталог сборок <span id="cnt-cat" class="pill" style="display:inline-flex;margin-left:8px">6 сборок</span></h2>
+      <div class="ctrls">
+        <input id="q" class="in" style="width:210px" placeholder="Поиск по названию..." oninput="draw()">
+        <select id="cat" class="sel" style="width:160px" onchange="draw()">
+          <option value="">Все категории</option>
+          <option>ФПС</option><option>Графика</option><option>Сеть</option><option>Слабые ПК</option><option>Баланс</option>
+        </select>
+      </div>
+    </div>
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <div id="v-adm" class="hide">
+    <div style="margin-bottom:20px"><div class="kick">АДМИН-ПАНЕЛЬ</div><h1>Публикация FastLags</h1></div>
+    <div class="adm">
+      <div class="box">
+        <h3 style="margin-bottom:14px">+ Новый FastLag</h3>
+        <div class="r2 fg">
+          <div><label class="lbl">Название</label><input id="fn" class="in" placeholder="Voxel Edge"></div>
+          <div><label class="lbl">Версия</label><input id="fv" class="in" placeholder="1.0.0"></div>
+        </div>
+        <div class="fg"><label class="lbl">Категория</label>
+          <select id="fc" class="sel"><option>ФПС</option><option>Графика</option><option>Сеть</option><option>Слабые ПК</option><option>Баланс</option></select>
+        </div>
+        <div class="fg"><label class="lbl">Описание</label><textarea id="fd" class="txt" rows="3" placeholder="Краткое описание эффекта..."></textarea></div>
+        <div class="fg"><label class="lbl">Файл (ZIP или JSON)</label><input type="file" id="ff" class="in" onchange="readF(this)"></div>
+        <button class="btn" style="width:100%;justify-content:center;padding:11px" onclick="add()">⇪ Опубликовать FastLag</button>
+        <div id="exp" class="hide" style="margin-top:14px">
+          <label class="lbl">Скопируйте в flags.json на GitHub:</label>
+          <textarea id="out" class="txt" rows="4" readonly></textarea>
+          <button class="btn" style="width:100%;justify-content:center;margin-top:8px" onclick="cp()">Скопировать JSON</button>
         </div>
       </div>
-      <div class="cards-grid" id="catalog-grid"></div>
-    </section>
+      <div class="box" style="overflow-x:auto">
+        <h3>Опубликованные FastLags <span id="cnt-adm" style="color:var(--lm)">6</span></h3>
+        <table>
+          <thead><tr><th>FASTLAG</th><th>ВЕРСИЯ</th><th>КАТЕГОРИЯ</th><th>ДАТА</th><th>СТАТУС</th><th></th></tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <section id="view-admin" class="hidden">
-      <div style="margin-bottom:24px"><div class="kicker">АДМИН-ПАНЕЛЬ</div><h1>Публикация FastLags</h1></div>
-      <div class="admin-grid">
-        <div class="panel">
-          <h3 style="margin-bottom:6px">+ Новый FastLag</h3>
-          <p class="hero-desc" style="font-size:0.82rem;margin-bottom:16px">Заполните карточку и прикрепите файл сборки.</p>
-Используйте код с осторожностью.
-Название
-Версия
-
-Категория
-ФПС
-Графика
-Сеть
-Слабые ПК
-Баланс
-
-
-Описание
-Файл сборки (ZIP / JSON)
-⇪ Опубликовать FastLag
-Скопируйте в flags.json на GitHub:
-Скопировать JSON
-
-
-
-Опубликованные FastLags 6
-
-FASTLAG	ВЕРСИЯ	КАТЕГОРИЯ	ОБНОВЛЁН	СТАТУС	
-
-Ответ в режиме ИИ, исходный запрос: "Дай только код без твоего текста, а то я мог и твой текст кинуть случайно"Экспортировать в Таблицы
-let items = [
-{ id: 1, name: 'Afterburn Lite', version: 'v2.4.0', category: 'ФПС', desc: 'Снижает нагрузку на процессор и стабилизирует кадры в динамичных играх.', date: '12 авг 2025', time: '14:20', fileName: 'AfterburnLite.json', fileData: 'data:application/json;base64,e30=', status: 'Опубликован' },
-{ id: 2, name: 'Voxel Boost', version: 'v1.8.2', category: 'Графика', desc: 'Убирает лишние эффекты и упрощает тени без потери читаемости сцены.', date: '10 авг 2025', time: '11:05', fileName: 'VoxelBoost.json', fileData: 'data:application/json;base64,e30=', status: 'Опубликован' },
-{ id: 3, name: 'NetPulse', version: 'v3.1.0', category: 'Сеть', desc: 'Настраивает сетевые пакеты и снижает число рывков при высоком пинге.', date: '08 авг 2025', time: '18:40', fileName: 'NetPulse.json', fileData: 'data:application/json;base64,e30=', status: 'Опубликован' },
-{ id: 4, name: 'LowSpec Core', version: 'v1.2.0', category: 'Слабые ПК', desc: 'Минималистичный профиль для ноутбуков: меньше частиц, теней и постобработки.', date: '03 авг 2025', time: '09:15', fileName: 'LowSpecCore.json', fileData: 'data:application/json;base64,e30=', status: 'Опубликован' },
-{ id: 5, name: 'Studio Flow', version: 'v0.9.5', category: 'Баланс', desc: 'Щадящая оптимизация для Roblox Studio и тестовых запусков проектов.', date: '28 июл 2025', time: '16:30', fileName: 'StudioFlow.json', fileData: 'data:application/json;base64,e30=', status: 'Опубликован' },
-{ id: 6, name: 'Turbo Frames', version: 'v4.0.1', category: 'ФПС', desc: 'Агрессивный профиль для 144 Гц мониторов и соревновательных режимов.', date: '21 июл 2025', time: '20:10', fileName: 'TurboFrames.json', fileData: 'data:application/json;base64,e30=', status: 'Опубликован' }
+<script>
+let list = [
+  {id:1,n:'Afterburn Lite',v:'v2.4.0',c:'ФПС',d:'Снижает нагрузку на процессор и стабилизирует кадры в динамичных играх.',dt:'12 авг 2025',fn:'AfterburnLite.json',fd:'data:application/json;base64,e30='},
+  {id:2,n:'Voxel Boost',v:'v1.8.2',c:'Графика',d:'Убирает лишние эффекты и упрощает тени без потери читаемости сцены.',dt:'10 авг 2025',fn:'VoxelBoost.json',fd:'data:application/json;base64,e30='},
+  {id:3,n:'NetPulse',v:'v3.1.0',c:'Сеть',d:'Настраивает сетевые пакеты и снижает число рывков при высоком пинге.',dt:'08 авг 2025',fn:'NetPulse.json',fd:'data:application/json;base64,e30='},
+  {id:4,n:'LowSpec Core',v:'v1.2.0',c:'Слабые ПК',d:'Минималистичный профиль для ноутбуков: меньше частиц, теней и постобработки.',dt:'03 авг 2025',fn:'LowSpecCore.json',fd:'data:application/json;base64,e30='},
+  {id:5,n:'Studio Flow',v:'v0.9.5',c:'Баланс',d:'Щадящая оптимизация для Roblox Studio и тестовых запусков проектов.',dt:'28 июл 2025',fn:'StudioFlow.json',fd:'data:application/json;base64,e30='},
+  {id:6,n:'Turbo Frames',v:'v4.0.1',c:'ФПС',d:'Агрессивный профиль для 144 Гц мониторов и соревновательных режимов.',dt:'21 июл 2025',fn:'TurboFrames.json',fd:'data:application/json;base64,e30='}
 ];
-let uploaded = { name: 'FastLag.json', data: 'data:application/json;base64,e30=' };
-async function init() {
-try {
-const r = await fetch('flags.json?v=' + Date.now());
-if (r.ok) items = await r.json();
-} catch (e) {}
-renderAll();
-}
-function switchTab(t) {
-document.getElementById('view-catalog').classList.toggle('hidden', t !== 'catalog');
-document.getElementById('view-admin').classList.toggle('hidden', t !== 'admin');
-document.getElementById('tab-catalog').classList.toggle('active', t === 'catalog');
-document.getElementById('tab-admin').classList.toggle('active', t === 'admin');
-}
-function handleFile(inp) {
-const f = inp.files[0];
-if (!f) return;
-const rd = new FileReader();
-rd.onload = () => { uploaded = { name: f.name, data: rd.result }; };
-rd.readAsDataURL(f);
-}
-function publishItem() {
-const name = document.getElementById('f-name').value.trim();
-if (!name) return alert('Введите название');
-const ver = document.getElementById('f-ver').value.trim() || '1.0.0';
-const now = new Date();
-items.unshift({
-id: Date.now(), name,
-version: ver.startsWith('v') ? ver : 'v' + ver,
-category: document.getElementById('f-cat').value,
-desc: document.getElementById('f-desc').value.trim() || 'Оптимизированная сборка для Roblox.',
-date: now.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' }).replace(' г.', ''),
-time: now.toTimeString().slice(0, 5),
-fileName: uploaded.name, fileData: uploaded.data, status: 'Опубликован'
-});
-renderAll();
-document.getElementById('export-box').style.display = 'block';
-document.getElementById('export-json').value = JSON.stringify(items, null, 2);
-}
-function removeItem(id) {
-items = items.filter(i => i.id !== id);
-renderAll();
-document.getElementById('export-box').style.display = 'block';
-document.getElementById('export-json').value = JSON.stringify(items, null, 2);
-}
-function copyExport() {
-navigator.clipboard.writeText(document.getElementById('export-json').value);
-alert('Скопировано! Вставьте в flags.json на GitHub.');
-}
-function renderCatalog() {
-const q = document.getElementById('search-input').value.toLowerCase();
-const cat = document.getElementById('cat-filter').value;
-const list = items.filter(i => (cat === 'all' || i.category === cat) && (i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q)));
-document.getElementById('cat-count').textContent = list.length + ' сборок';
-document.getElementById('catalog-grid').innerHTML = list.map(i => `
+let up = {fn:'FastLag.json',fd:'data:application/json;base64,e30='};
 
+fetch('flags.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(d=>{if(d)list=d;draw();}).catch(()=>{});
 
-
-
-⚡
-${i.name}${i.category}
-
-${i.version}
-${i.desc}
-🕒 ${i.date}
-↓ Скачать
-
-
-`).join('');
+function go(p){
+Используйте код с осторожностью.
+document.getElementById('v-cat').classList.toggle('hide',p!=='cat');
+document.getElementById('v-adm').classList.toggle('hide',p!=='adm');
+document.getElementById('b-cat').classList.toggle('on',p==='cat');
+document.getElementById('b-adm').classList.toggle('on',p==='adm');
 }
-function renderAdmin() {
-document.getElementById('admin-count').textContent = items.length;
-document.getElementById('top-counter').textContent = items.length + ' сборок в каталоге';
-document.getElementById('admin-tbody').innerHTML = items.map(i => `
-${i.name}
-${i.version}${i.category}\({i.date}<br>\){i.time}● ${i.status}🗑`).join('');
+function readF(el){
+const f=el.files[0]; if(!f)return;
+const r=new FileReader(); r.onload=()=>{up={fn:f.name,fd:r.result};}; r.readAsDataURL(f);
 }
-function renderAll() { renderCatalog(); renderAdmin(); }
-init();
+function add(){
+const n=document.getElementById('fn').value.trim(); if(!n)return alert('Введите название');
+let v=document.getElementById('fv').value.trim()||'1.0.0'; if(!v.startsWith('v'))v='v'+v;
+const dt=new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'}).replace(' г.','');
+list.unshift({id:Date.now(),n,v,c:document.getElementById('fc').value,d:document.getElementById('fd').value.trim()||'Оптимизация Roblox.',dt,fn:up.fn,fd:up.fd});
+draw(); exp();
+}
+function del(id){list=list.filter(x=>x.id!==id);draw();exp();}
+function exp(){
+document.getElementById('exp').classList.remove('hide');
+document.getElementById('out').value=JSON.stringify(list,null,2);
+}
+function cp(){navigator.clipboard.writeText(document.getElementById('out').value);alert('Скопировано!');}
+function draw(){
+const q=document.getElementById('q').value.toLowerCase(), c=document.getElementById('cat').value;
+const f=list.filter(x=>(!c||x.c===c)&&(x.n.toLowerCase().includes(q)||x.d.toLowerCase().includes(q)));
+document.getElementById('cnt-cat').textContent=f.length+' сборок';
+document.getElementById('cnt-adm').textContent=list.length;
+document.getElementById('cnt-top').textContent=list.length+' сборок в каталоге';
+document.getElementById('grid').innerHTML=f.map(x=><div class="card"><div><div class="ctop"><div><div style="font-weight:600">${x.n}</div><div style="font-size:.72rem;color:var(--mu)">${x.c}</div></div><span class="ver">${x.v}</span></div><p style="color:var(--mu);font-size:.85rem;margin-top:12px">${x.d}</p></div><div class="cfoot"><span>🕒 ${x.dt}</span><a class="btn" href="${x.fd}" download="${x.fn}">↓ Скачать</a></div></div>).join('');
+document.getElementById('tb').innerHTML=list.map(x=><tr><td><b>${x.n}</b></td><td><span class="ver">${x.v}</span></td><td>${x.c}</td><td>${x.dt}</td><td><span class="tag">● Опубликован</span></td><td><button class="del" onclick="del(${x.id})">🗑</button></td></tr>).join('');
+}
+draw()
