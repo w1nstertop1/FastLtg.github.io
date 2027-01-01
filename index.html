@@ -179,4 +179,4 @@ document.getElementById('cnt-top').textContent=list.length+' сборок в к�
 document.getElementById('grid').innerHTML=f.map(x=><div class="card"><div><div class="ctop"><div><div style="font-weight:600">${x.n}</div><div style="font-size:.72rem;color:var(--mu)">${x.c}</div></div><span class="ver">${x.v}</span></div><p style="color:var(--mu);font-size:.85rem;margin-top:12px">${x.d}</p></div><div class="cfoot"><span>🕒 ${x.dt}</span><a class="btn" href="${x.fd}" download="${x.fn}">↓ Скачать</a></div></div>).join('');
 document.getElementById('tb').innerHTML=list.map(x=><tr><td><b>${x.n}</b></td><td><span class="ver">${x.v}</span></td><td>${x.c}</td><td>${x.dt}</td><td><span class="tag">● Опубликован</span></td><td><button class="del" onclick="del(${x.id})">🗑</button></td></tr>).join('');
 }
-draw()
+draw();
