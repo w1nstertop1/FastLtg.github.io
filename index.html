@@ -190,39 +190,59 @@ let list = [
 ];
 let up = {fn:'FastLag.json',fd:'data:application/json;base64,e30='};
 
-fetch('flags.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(d=>{if(d)list=d;draw();}).catch(()=>{});
-
 function go(p){
-  document.getElementById('v-cat').classList.toggle('hide',p!=='cat');
-  document.getElementById('v-adm').classList.toggle('hide',p!=='adm');
-  document.getElementById('b-cat').classList.toggle('on',p==='cat');
-  document.getElementById('b-adm').classList.toggle('on',p==='adm');
+  var vCat = document.getElementById('v-cat');
+  var vAdm = document.getElementById('v-adm');
+  var bCat = document.getElementById('b-cat');
+  var bAdm = document.getElementById('b-adm');
+  if(!vCat || !vAdm) return;
+  if(p === 'adm'){
+    vCat.style.display = 'none';
+    vAdm.style.display = 'block';
+    vAdm.classList.remove('hide');
+    bCat.classList.remove('on');
+    bAdm.classList.add('on');
+  } else {
+    vAdm.style.display = 'none';
+    vCat.style.display = 'block';
+    vCat.classList.remove('hide');
+    bAdm.classList.remove('on');
+    bCat.classList.add('on');
+  }
 }
+
+document.getElementById('b-cat').addEventListener('click', function(){ go('cat'); });
+document.getElementById('b-adm').addEventListener('click', function(){ go('adm'); });
+
+fetch('flags.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(d => { if(d){ list = d; draw(); } }).catch(()=>{});
+
 function readF(el){
-  const f=el.files; if(!f)return;
-  const r=new FileReader(); r.onload=()=>{up={fn:f.name,fd:r.result};}; r.readAsDataURL(f);
+  const f = el.files && el.files[0]; if(!f) return;
+  const r = new FileReader(); r.onload = () => { up = {fn: f.name, fd: r.result}; }; r.readAsDataURL(f);
 }
 function add(){
-  const n=document.getElementById('fn').value.trim(); if(!n)return alert('Введите название');
-  let v=document.getElementById('fv').value.trim()||'1.0.0'; if(!v.startsWith('v'))v='v'+v;
-  const dt=new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'}).replace(' г.','');
-  list.unshift({id:Date.now(),n,v,c:document.getElementById('fc').value,d:document.getElementById('fd').value.trim()||'Оптимизация Roblox.',dt,fn:up.fn,fd:up.fd});
+  const n = document.getElementById('fn').value.trim(); if(!n) return alert('Введите название');
+  let v = document.getElementById('fv').value.trim() || '1.0.0'; if(!v.startsWith('v')) v = 'v' + v;
+  const dt = new Date().toLocaleDateString('ru-RU', {day:'2-digit',month:'short',year:'numeric'}).replace(' г.','');
+  list.unshift({id:Date.now(), n, v, c:document.getElementById('fc').value, d:document.getElementById('fd').value.trim()||'Оптимизация Roblox.', dt, fn:up.fn, fd:up.fd});
   draw(); exp();
 }
-function del(id){list=list.filter(x=>x.id!==id);draw();exp();}
+function del(id){ list = list.filter(x => x.id !== id); draw(); exp(); }
 function exp(){
-  document.getElementById('exp').classList.remove('hide');
-  document.getElementById('out').value=JSON.stringify(list,null,2);
+  const e = document.getElementById('exp');
+  e.style.display = 'block';
+  e.classList.remove('hide');
+  document.getElementById('out').value = JSON.stringify(list, null, 2);
 }
-function cp(){navigator.clipboard.writeText(document.getElementById('out').value);alert('Скопировано!');}
+function cp(){ navigator.clipboard.writeText(document.getElementById('out').value); alert('Скопировано!'); }
 function draw(){
-  const q=document.getElementById('q').value.toLowerCase(), c=document.getElementById('cat').value;
-  const f=list.filter(x=>(!c||x.c===c)&&(x.n.toLowerCase().includes(q)||x.d.toLowerCase().includes(q)));
-  document.getElementById('cnt-cat').textContent=f.length+' сборок';
-  document.getElementById('cnt-adm').textContent=list.length;
-  document.getElementById('cnt-top').textContent=list.length+' сборок в каталоге';
-  document.getElementById('grid').innerHTML=f.map(x=>`<div class="card"><div><div class="ctop"><div><div style="font-weight:600">${x.n}</div><div style="font-size:.72rem;color:var(--mu)">${x.c}</div></div><span class="ver">${x.v}</span></div><p style="color:var(--mu);font-size:.85rem;margin-top:12px">${x.d}</p></div><div class="cfoot"><span>🕒 ${x.dt}</span><a class="btn" href="${x.fd}" download="${x.fn}">↓ Скачать</a></div></div>`).join('');
-  document.getElementById('tb').innerHTML=list.map(x=>`<tr><td><b>${x.n}</b></td><td><span class="ver">${x.v}</span></td><td>${x.c}</td><td>${x.dt}</td><td><span class="tag">● Опубликован</span></td><td><button type="button" class="del" onclick="del(${x.id})">🗑</button></td></tr>`).join('');
+  const q = document.getElementById('q').value.toLowerCase(), c = document.getElementById('cat').value;
+  const f = list.filter(x => (!c || x.c === c) && (x.n.toLowerCase().includes(q) || x.d.toLowerCase().includes(q)));
+  document.getElementById('cnt-cat').textContent = f.length + ' сборок';
+  document.getElementById('cnt-adm').textContent = list.length;
+  document.getElementById('cnt-top').textContent = list.length + ' сборок в каталоге';
+  document.getElementById('grid').innerHTML = f.map(x => `<div class="card"><div><div class="ctop"><div><div style="font-weight:600">${x.n}</div><div style="font-size:.72rem;color:var(--mu)">${x.c}</div></div><span class="ver">${x.v}</span></div><p style="color:var(--mu);font-size:.85rem;margin-top:12px">${x.d}</p></div><div class="cfoot"><span>🕒 ${x.dt}</span><a class="btn" href="${x.fd}" download="${x.fn}">↓ Скачать</a></div></div>`).join('');
+  document.getElementById('tb').innerHTML = list.map(x => `<tr><td><b>${x.n}</b></td><td><span class="ver">${x.v}</span></td><td>${x.c}</td><td>${x.dt}</td><td><span class="tag">● Опубликован</span></td><td><button type="button" class="del" onclick="del(${x.id})">🗑</button></td></tr>`).join('');
 }
 draw();
 </script>
