@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FastLtg — FastLags для Roblox</title>
+  <style>
+    :root {
+      --bg: #111312;
+      --surface: #181b19;
+      --surface-2: #202421;
+      --border: #2a2f2c;
+      --text: #f3f5f4;
+      --muted: #8b948e;
+      --lime: #a3c639;
+      --lime-hover: #b3d645;
+      --lime-bg: rgba(163, 198, 57, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    /* Навбар */
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: #141715;
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 700; letter-spacing: 0.03em; }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 6px;
+      background: var(--lime); color: #111312;
+      display: grid; place-items: center; font-weight: 900; font-size: 0.9rem;
+    }
+    .brand-sub { color: var(--muted); font-size: 0.72rem; font-weight: 500; margin-left: 4px; }
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface); }
+    .tab-btn.active {
+      background: var(--lime-bg);
+      color: var(--lime);
+      border-color: rgba(163, 198, 57, 0.35);
+    }
+    .status-pill {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 32px 24px 60px; }
+
+    /* Экран Каталога */
+    .hero-box {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+      padding-bottom: 36px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+    .kicker {
+      color: var(--lime);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(2.1rem, 4vw, 3.1rem); line-height: 1.08; font-weight: 700; margin-bottom: 14px; }
+    .hero-desc { color: var(--muted); font-size: 0.98rem; max-width: 520px; }
+
+    /* Виджет 118 FPS */
+    .fps-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+    .fps-big { font-size: 2.6rem; font-weight: 800; line-height: 1; margin: 6px 0; }
+    .fps-big span { font-size: 1rem; color: var(--muted); font-weight: 600; }
+    .fps-meta { font-size: 0.82rem; color: var(--muted); }
+    .fps-meta b { color: var(--lime); font-weight: 600; }
+    .bars-wrap { display: flex; align-items: flex-end; gap: 14px; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.68rem; color: var(--muted); }
+    .bar-stack { display: flex; flex-direction: column-reverse; gap: 3px; }
+    .seg { width: 18px; height: 6px; border-radius: 2px; background: #2c332f; }
+    .seg.on { background: var(--lime); }
+
+    /* Панель поиска */
+    .catalog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .catalog-title { font-size: 1.35rem; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+    .count-badge { font-size: 0.78rem; background: var(--surface-2); color: var(--muted); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+    .input, .select, .textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      outline: none;
+      font-family: inherit;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--lime); }
+
+    /* Сетка карточек */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--lime-bg); color: var(--lime);
+      display: grid; place-items: center; font-weight: 700; flex-shrink: 0;
+    }
+    .card-name { font-weight: 600; font-size: 1.02rem; }
+    .card-cat { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .ver-pill {
+      font-size: 0.75rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 6px;
+      color: #cbd5e1;
+      font-family: monospace;
+    }
+    .card-desc { color: var(--muted); font-size: 0.86rem; }
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .card-date { font-size: 0.78rem; color: var(--muted); }
+    .btn-lime {
+      background: var(--lime);
+      color: #111312;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-lime:hover { background: var(--lime-hover); }
+
+    /* Админ-панель */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .form-group { margin-bottom: 14px; }
+    .label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .row-2 { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 10px; }
+    .file-box {
+      border: 1px dashed var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+    .table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 14px; }
+    .table th { text-align: left; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    .table td { padding: 12px 8px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
+    .status-tag {
+      background: var(--lime-bg);
+      color: var(--lime);
+      border: 1px solid rgba(163, 198, 57, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .del-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .del-btn:hover { color: #f87171; border-color: #f87171; }
+    .export-box {
+      margin-top: 16px;
+      background: #0d0f0e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: none;
+    }
+    .hidden { display: none !important; }
+
+    @media (max-width: 960px) {
+      .hero-box, .admin-grid { grid-template-columns: 1fr; }
+      .cards-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-left">
+        <a class="brand" href="../">
+          <div class="brand-icon">F</div>
+          <span>FASTLAGS <span class="brand-sub">ДЛЯ ROBLOX</span></span>
+        </a>
+        <div class="tabs">
+          <button id="tab-catalog" class="tab-btn active" onclick="switchTab('catalog')">⊞ Каталог</button>
+          <button id="tab-admin" class="tab-btn" onclick="switchTab('admin')">⚙ Админ-панель</button>
+        </div>
+      </div>
+      <div class="status-pill">
+        <span class="dot"></span>
+        <span id="top-counter">6 сборок в каталоге</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ЭКРАН 1: КАТАЛОГ -->
+    <section id="view-catalog">
+      <div class="hero-box">
+        <div>
+          <div class="kicker">▪ КАТАЛОГ FASTLAGS • ДЛЯ ROBLOX</div>
+          <h1>Меньше лагов.<br>Больше кадров.</h1>
+Используйте код с осторожностью.
+FastLags — готовые сборки настроек для Roblox. Снижают нагрузку на ПК, убирают лишние эффекты и помогают держать стабильный FPS.
+▪ ПОСЛЕ СБОРКИ
+118 FPS
+Afterburn Lite • v2.4.0
+Было 41 FPS • прирост ×2,9
+
+
+
+
+
+
+ДО
+
+
+
+
+
+
+ПОСЛЕ
+
+
+
+Каталог сборок
+6 сборок
+
+
+
+
+Все категории
+ФПС
+Графика
+Сеть
+Слабые ПК
+Баланс
+
+
+АДМИН-ПАНЕЛЬ
+Публикация FastLags
++ Новый FastLag
+Заполните карточку и прикрепите файл сборки (ZIP или JSON).
+Название
+
+
+
+Версия
+
+
+Категория
+
+ФПС
+Графика
+Сеть
+Слабые ПК
+Баланс
+
+Описание0 / 160
+
+Файл сборкиZIP / JSON до 5 МБ
+
+Файл не выбран
+Выбрать
+⇪ Опубликовать FastLag
+✓ Сборка добавлена! Чтобы её увидели все посетители, скопируйте код ниже и вставьте в файл flags.json на GitHub:
+Скопировать flags.json
+
+Опубликованные FastLags 6
+Сортировка: сначала новые
+
+FASTLAG	ВЕРСИЯ	КАТЕГОРИЯ	ОБНОВЛЁН	СТАТУС	
+
+Шаг 2. Замените код в index.html репозитория FastLtgЭкспортировать в Таблицы
+let items = [];
+let uploadedFile = { name: 'preset.json', data: 'data:application/json;base64,e30=' };
+async function loadItems() {
+try {
+const res = await fetch('flags.json?v=' + Date.now());
+if (res.ok) items = await res.json();
+} catch (e) {}
+renderAll();
+}
+function switchTab(tab) {
+document.getElementById('view-catalog').classList.toggle('hidden', tab !== 'catalog');
+document.getElementById('view-admin').classList.toggle('hidden', tab !== 'admin');
+document.getElementById('tab-catalog').classList.toggle('active', tab === 'catalog');
+document.getElementById('tab-admin').classList.toggle('active', tab === 'admin');
+}
+function handleFile(input) {
+const file = input.files[0];
+if (!file) return;
+document.getElementById('file-label').textContent = file.name + ' (' + Math.round(file.size / 1024) + ' КБ)';
+const reader = new FileReader();
+reader.onload = () => {
+uploadedFile = { name: file.name, data: reader.result };
+};
+reader.readAsDataURL(file);
+}
+function publishItem() {
+const name = document.getElementById('f-name').value.trim();
+const ver = document.getElementById('f-ver').value.trim() || '1.0.0';
+const category = document.getElementById('f-cat').value;
+const desc = document.getElementById('f-desc').value.trim() || 'Оптимизированная сборка FastFlags для Roblox.';
+if (!name) return alert('Введите название сборки');
+const now = new Date();
+const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' }).replace(' г.', '');
+const timeStr = now.toTimeString().slice(0, 5);
+const newItem = {
+id: Date.now(),
+name,
+version: ver.startsWith('v') ? ver : 'v' + ver,
+category,
+desc,
+date: dateStr,
+time: timeStr,
+fileName: uploadedFile.name,
+fileData: uploadedFile.data,
+status: 'Опубликован'
+};
+items.unshift(newItem);
+renderAll();
+showExport();
+}
+function removeItem(id) {
+items = items.filter(i => i.id !== id);
+renderAll();
+showExport();
+}
+function showExport() {
+const box = document.getElementById('export-box');
+box.style.display = 'block';
+document.getElementById('export-json').value = JSON.stringify(items, null, 2);
+}
+function copyFlagsJson() {
+const el = document.getElementById('export-json');
+el.select();
+navigator.clipboard.writeText(el.value);
+}
+function renderCatalog() {
+const q = document.getElementById('search-input').value.toLowerCase();
+const cat = document.getElementById('cat-filter').value;
+const filtered = items.filter(i =>
+(cat === 'all' || i.category === cat) &&
+(i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q))
+);
+document.getElementById('cat-count').textContent = filtered.length + ' сборок';
+document.getElementById('catalog-grid').innerHTML = filtered.map(i => `
+
+
+
+
+⚡
+
+${i.name}
+${i.category}
+
+
+${i.version}
+${i.desc}
+🕒 ${i.date}
+↓ Скачать
+
+
+`).join('');
+}
+function renderAdmin() {
+document.getElementById('admin-count').textContent = items.length;
+document.getElementById('top-counter').textContent = items.length + ' сборок в каталоге';
+document.getElementById('admin-tbody').innerHTML = items.map(i => `
+${i.name}
+${i.version}${i.category}\({i.date}<br>\){i.time}● ${i.status}🗑`).join('');
+}
+function renderAll() {
+renderCatalog();
+renderAdmin();
+}
+loadItems()
