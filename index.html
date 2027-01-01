@@ -61,7 +61,6 @@ td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.05)}
     <a class="logo" href="../"><span class="ico">F</span><span>FASTLAGS <small style="color:var(--mu);font-weight:400">ДЛЯ ROBLOX</small></span></a>
     <div>
       <button type="button" id="b-cat" class="tab on" onclick="go('cat')">⊞ Каталог</button>
-      <button type="button" id="b-adm" class="tab" onclick="go('adm')">⚙ Админ-панель</button>
     </div>
   </div>
   <div class="pill"><span class="dot"></span><span id="cnt-top">6 сборок в каталоге</span></div>
@@ -143,104 +142,47 @@ let list = [
   {id:6,n:'Turbo Frames',v:'v4.0.1',c:'ФПС',d:'Агрессивный профиль для 144 Гц мониторов и соревновательных режимов.',dt:'21 июл 2025',fn:'TurboFrames.json',fd:'data:application/json;base64,e30='}
 ];
 let up = {fn:'FastLag.json',fd:'data:application/json;base64,e30='};
-
-Используйте код с осторожностью.
-fetch('flags.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(d=>{if(d)list=d;draw();}).catch(()=>{});
-function go(p){
-document.getElementById('v-cat').classList.toggle('hide',p!=='cat');
-document.getElementById('v-adm').classList.toggle('hide',p!=='adm');
-document.getElementById('b-cat').classList.toggle('on',p==='cat');
-document.getElementById('b-adm').classList.toggle('on',p==='adm');
-}
-function readF(el){
-const f=el.files[0]; if(!f)return;
-const r=new FileReader(); r.onload=()=>{up={fn:f.name,fd:r.result};}; r.readAsDataURL(f);
-}
-function add(){
-const n=document.getElementById('fn').value.trim(); if(!n)return alert('Введите название');
-let v=document.getElementById('fv').value.trim()||'1.0.0'; if(!v.startsWith('v'))v='v'+v;
-const dt=new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'}).replace(' г.','');
-list.unshift({id:Date.now(),n,v,c:document.getElementById('fc').value,d:document.getElementById('fd').value.trim()||'Оптимизация Roblox.',dt,fn:up.fn,fd:up.fd});
-draw(); exp();
-}
-function del(id){list=list.filter(x=>x.id!==id);draw();exp();}
-function exp(){
-document.getElementById('exp').classList.remove('hide');
-document.getElementById('out').value=JSON.stringify(list,null,2);
-}
-function cp(){navigator.clipboard.writeText(document.getElementById('out').value);alert('Скопировано!');}
-function draw(){
-const q=document.getElementById('q').value.toLowerCase(), c=document.getElementById('cat').value;
-const f=list.filter(x=>(!c||x.c===c)&&(x.n.toLowerCase().includes(q)||x.d.toLowerCase().includes(q)));
-document.getElementById('cnt-cat').textContent=f.length+' сборок';
-document.getElementById('cnt-adm').textContent=list.length;
-document.getElementById('cnt-top').textContent=list.length+' сборок в каталоге';
-document.getElementById('grid').innerHTML=f.map(x=><div class="card"><div><div class="ctop"><div><div style="font-weight:600">${x.n}</div><div style="font-size:.72rem;color:var(--mu)">${x.c}</div></div><span class="ver">${x.v}</span></div><p style="color:var(--mu);font-size:.85rem;margin-top:12px">${x.d}</p></div><div class="cfoot"><span>🕒 ${x.dt}</span><a class="btn" href="${x.fd}" download="${x.fn}">↓ Скачать</a></div></div>).join('');
-document.getElementById('tb').innerHTML=list.map(x=><tr><td><b>${x.n}</b></td><td><span class="ver">${x.v}</span></td><td>${x.c}</td><td>${x.dt}</td><td><span class="tag">● Опубликован</span></td><td><button type="button" class="del" onclick="del(${x.id})">🗑</button></td></tr>).join('');
-}
-draw();
-<script>
-let list = [
-  {id:1,n:'Afterburn Lite',v:'v2.4.0',c:'ФПС',d:'Снижает нагрузку на процессор и стабилизирует кадры в динамичных играх.',dt:'12 авг 2025',fn:'AfterburnLite.json',fd:'data:application/json;base64,e30='},
-  {id:2,n:'Voxel Boost',v:'v1.8.2',c:'Графика',d:'Убирает лишние эффекты и упрощает тени без потери читаемости сцены.',dt:'10 авг 2025',fn:'VoxelBoost.json',fd:'data:application/json;base64,e30='},
-  {id:3,n:'NetPulse',v:'v3.1.0',c:'Сеть',d:'Настраивает сетевые пакеты и снижает число рывков при высоком пинге.',dt:'08 авг 2025',fn:'NetPulse.json',fd:'data:application/json;base64,e30='},
-  {id:4,n:'LowSpec Core',v:'v1.2.0',c:'Слабые ПК',d:'Минималистичный профиль для ноутбуков: меньше частиц, теней и постобработки.',dt:'03 авг 2025',fn:'LowSpecCore.json',fd:'data:application/json;base64,e30='},
-  {id:5,n:'Studio Flow',v:'v0.9.5',c:'Баланс',d:'Щадящая оптимизация для Roblox Studio и тестовых запусков проектов.',dt:'28 июл 2025',fn:'StudioFlow.json',fd:'data:application/json;base64,e30='},
-  {id:6,n:'Turbo Frames',v:'v4.0.1',c:'ФПС',d:'Агрессивный профиль для 144 Гц мониторов и соревновательных режимов.',dt:'21 июл 2025',fn:'TurboFrames.json',fd:'data:application/json;base64,e30='}
-];
-let up = {fn:'FastLag.json',fd:'data:application/json;base64,e30='};
 let isAdmin = false;
-
-const bAdm = document.getElementById('b-adm');
-if (bAdm) bAdm.style.display = 'none';
 
 function go(p){
   isAdmin = (p === 'adm');
-  document.getElementById('v-cat').style.display = isAdmin ? 'none' : 'block';
-  document.getElementById('v-adm').style.display = isAdmin ? 'block' : 'none';
-  document.getElementById('v-adm').classList.remove('hide');
-  document.getElementById('b-cat').classList.toggle('on', !isAdmin);
+  document.getElementById('v-cat').classList.toggle('hide', isAdmin);
+Используйте код с осторожностью.
+document.getElementById('v-adm').classList.toggle('hide', !isAdmin);
+document.getElementById('b-cat').classList.toggle('on', !isAdmin);
 }
-
 document.addEventListener('keydown', function(e){
-  if (e.code === 'Backquote' || e.key === '`' || e.key === 'ё' || e.key === 'Ё') {
-    if (document.activeElement && ['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
-    e.preventDefault();
-    go(isAdmin ? 'cat' : 'adm');
-  }
+if (e.code === 'Backquote' || e.key === '`' || e.key === 'ё' || e.key === 'Ё') {
+if (document.activeElement && ['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+e.preventDefault();
+go(isAdmin ? 'cat' : 'adm');
+}
 });
-
 fetch('flags.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(d => { if(d){ list = d; draw(); } }).catch(()=>{});
-
 function readF(el){
-  const f = el.files && el.files[0]; if(!f) return;
-  const r = new FileReader(); r.onload = () => { up = {fn: f.name, fd: r.result}; }; r.readAsDataURL(f);
+const f = el.files && el.files[0]; if(!f) return;
+const r = new FileReader(); r.onload = () => { up = {fn: f.name, fd: r.result}; }; r.readAsDataURL(f);
 }
 function add(){
-  const n = document.getElementById('fn').value.trim(); if(!n) return alert('Введите название');
-  let v = document.getElementById('fv').value.trim() || '1.0.0'; if(!v.startsWith('v')) v = 'v' + v;
-  const dt = new Date().toLocaleDateString('ru-RU', {day:'2-digit',month:'short',year:'numeric'}).replace(' г.','');
-  list.unshift({id:Date.now(), n, v, c:document.getElementById('fc').value, d:document.getElementById('fd').value.trim()||'Оптимизация Roblox.', dt, fn:up.fn, fd:up.fd});
-  draw(); exp();
+const n = document.getElementById('fn').value.trim(); if(!n) return alert('Введите название');
+let v = document.getElementById('fv').value.trim() || '1.0.0'; if(!v.startsWith('v')) v = 'v' + v;
+const dt = new Date().toLocaleDateString('ru-RU', {day:'2-digit',month:'short',year:'numeric'}).replace(' г.','');
+list.unshift({id:Date.now(), n, v, c:document.getElementById('fc').value, d:document.getElementById('fd').value.trim()||'Оптимизация Roblox.', dt, fn:up.fn, fd:up.fd});
+draw(); exp();
 }
 function del(id){ list = list.filter(x => x.id !== id); draw(); exp(); }
 function exp(){
-  const e = document.getElementById('exp');
-  e.style.display = 'block';
-  e.classList.remove('hide');
-  document.getElementById('out').value = JSON.stringify(list, null, 2);
+document.getElementById('exp').classList.remove('hide');
+document.getElementById('out').value = JSON.stringify(list, null, 2);
 }
 function cp(){ navigator.clipboard.writeText(document.getElementById('out').value); alert('Скопировано!'); }
 function draw(){
-  const q = document.getElementById('q').value.toLowerCase(), c = document.getElementById('cat').value;
-  const f = list.filter(x => (!c || x.c === c) && (x.n.toLowerCase().includes(q) || x.d.toLowerCase().includes(q)));
-  document.getElementById('cnt-cat').textContent = f.length + ' сборок';
-  document.getElementById('cnt-adm').textContent = list.length;
-  document.getElementById('cnt-top').textContent = list.length + ' сборок в каталоге';
-  document.getElementById('grid').innerHTML = f.map(x => `<div class="card"><div><div class="ctop"><div><div style="font-weight:600">${x.n}</div><div style="font-size:.72rem;color:var(--mu)">${x.c}</div></div><span class="ver">${x.v}</span></div><p style="color:var(--mu);font-size:.85rem;margin-top:12px">${x.d}</p></div><div class="cfoot"><span>🕒 ${x.dt}</span><a class="btn" href="${x.fd}" download="${x.fn}">↓ Скачать</a></div></div>`).join('');
-  document.getElementById('tb').innerHTML = list.map(x => `<tr><td><b>${x.n}</b></td><td><span class="ver">${x.v}</span></td><td>${x.c}</td><td>${x.dt}</td><td><span class="tag">● Опубликован</span></td><td><button type="button" class="del" onclick="del(${x.id})">🗑</button></td></tr>`).join('');
+const q = document.getElementById('q').value.toLowerCase(), c = document.getElementById('cat').value;
+const f = list.filter(x => (!c || x.c === c) && (x.n.toLowerCase().includes(q) || x.d.toLowerCase().includes(q)));
+document.getElementById('cnt-cat').textContent = f.length + ' сборок';
+document.getElementById('cnt-adm').textContent = list.length;
+document.getElementById('cnt-top').textContent = list.length + ' сборок в каталоге';
+document.getElementById('grid').innerHTML = f.map(x => <div class="card"><div><div class="ctop"><div><div style="font-weight:600">${x.n}</div><div style="font-size:.72rem;color:var(--mu)">${x.c}</div></div><span class="ver">${x.v}</span></div><p style="color:var(--mu);font-size:.85rem;margin-top:12px">${x.d}</p></div><div class="cfoot"><span>🕒 ${x.dt}</span><a class="btn" href="${x.fd}" download="${x.fn}">↓ Скачать</a></div></div>).join('');
+document.getElementById('tb').innerHTML = list.map(x => <tr><td><b>${x.n}</b></td><td><span class="ver">${x.v}</span></td><td>${x.c}</td><td>${x.dt}</td><td><span class="tag">● Опубликован</span></td><td><button type="button" class="del" onclick="del(${x.id})">🗑</button></td></tr>).join('');
 }
 draw();
-</script>
-</body>
-</html>
